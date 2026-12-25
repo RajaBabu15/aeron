@@ -347,3 +347,25 @@ TEST_F(ParseUtilTest, shouldSplitInterface)
     EXPECT_EQ(std::string(split_interface.prefix), "");
     EXPECT_EQ(split_interface.ip_version_hint, 6);
 }
+
+TEST_F(ParseUtilTest, shouldUseDefaultWhenConfigValueIsNotANumber)
+{
+    for (const char *value : { "", " ", "rubbish", "64k", "7x" })
+    {
+        EXPECT_EQ(aeron_config_parse_int32("test", value, 1000, 1, INT32_MAX), 1000) << "'" << value << "'";
+        EXPECT_EQ(aeron_config_parse_int64("test", value, 1000, 1, INT64_MAX), 1000) << "'" << value << "'";
+        EXPECT_EQ(aeron_config_parse_uint32("test", value, 1000, 1, INT32_MAX), 1000U) << "'" << value << "'";
+        EXPECT_EQ(aeron_config_parse_uint64("test", value, 1000, 1, INT64_MAX), 1000U) << "'" << value << "'";
+    }
+}
+
+TEST_F(ParseUtilTest, shouldParseConfigValueAndApplyLimits)
+{
+    EXPECT_EQ(aeron_config_parse_int32("test", nullptr, 1000, 1, 2000), 1000);
+    EXPECT_EQ(aeron_config_parse_int32("test", "7", 1000, 1, 2000), 7);
+    EXPECT_EQ(aeron_config_parse_int32("test", "0x10", 1000, 1, 2000), 16);
+    EXPECT_EQ(aeron_config_parse_int32("test", "0", 1000, 1, 2000), 1);
+    EXPECT_EQ(aeron_config_parse_int64("test", "3000", 1000, 1, 2000), 2000);
+    EXPECT_EQ(aeron_config_parse_uint64("test", "7", 1000, 1, 2000), 7U);
+    EXPECT_EQ(aeron_config_parse_uint64("test", "3000", 1000, 1, 2000), 2000U);
+}

@@ -44,6 +44,10 @@ protected:
         aeron_env_unset(AERON_NAK_UNICAST_DELAY_ENV_VAR);
         aeron_env_unset(AERON_NAK_UNICAST_RETRY_DELAY_RATIO_ENV_VAR);
         aeron_env_unset(AERON_SOCKET_TOS_ENV_VAR);
+        aeron_env_unset(AERON_DRIVER_STREAM_SESSION_LIMIT_ENV_VAR);
+        aeron_env_unset(AERON_CONDUCTOR_CPU_AFFINITY_ENV_VAR);
+        aeron_env_unset(AERON_SENDER_CPU_AFFINITY_ENV_VAR);
+        aeron_env_unset(AERON_RECEIVER_CPU_AFFINITY_ENV_VAR);
     }
 };
 
@@ -204,6 +208,22 @@ TEST_F(DriverContextConfigTest, shouldHandleValuesOutsideOfUint32Range)
     aeron_env_set(AERON_DRIVER_RESOURCE_FREE_LIMIT_ENV_VAR, "-1");
     EXPECT_EQ(0, aeron_driver_context_init(&context));
     EXPECT_EQ(1, aeron_driver_context_get_resource_free_limit(context));
+    aeron_driver_context_close(context);
+}
+
+TEST_F(DriverContextConfigTest, shouldUseDefaultsWhenEnvironmentVariablesAreEmpty)
+{
+    aeron_env_set(AERON_DRIVER_STREAM_SESSION_LIMIT_ENV_VAR, "");
+    aeron_env_set(AERON_CONDUCTOR_CPU_AFFINITY_ENV_VAR, "");
+    aeron_env_set(AERON_SENDER_CPU_AFFINITY_ENV_VAR, "");
+    aeron_env_set(AERON_RECEIVER_CPU_AFFINITY_ENV_VAR, "");
+
+    aeron_driver_context_t *context;
+    ASSERT_EQ(0, aeron_driver_context_init(&context));
+    EXPECT_EQ(INT32_MAX, aeron_driver_context_get_stream_session_limit(context));
+    EXPECT_EQ(-1, aeron_driver_context_get_conductor_cpu_affinity(context));
+    EXPECT_EQ(-1, aeron_driver_context_get_sender_cpu_affinity(context));
+    EXPECT_EQ(-1, aeron_driver_context_get_receiver_cpu_affinity(context));
     aeron_driver_context_close(context);
 }
 

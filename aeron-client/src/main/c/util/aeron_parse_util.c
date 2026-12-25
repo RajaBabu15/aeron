@@ -633,7 +633,7 @@ uint64_t aeron_config_parse_uint64(const char *name, const char *str, uint64_t d
         char *end_ptr = NULL;
         uint64_t value = strtoull(str, &end_ptr, 0);
 
-        if ((0 == value && 0 != errno) || end_ptr == str)
+        if ((0 == value && 0 != errno) || end_ptr == str || '\0' != *end_ptr)
         {
             aeron_config_prop_warning(name, str);
             value = def;
@@ -657,7 +657,8 @@ int32_t aeron_config_parse_int32(const char *name, const char *str, int32_t def,
         char *end_ptr = NULL;
         long long value = strtoll(str, &end_ptr, 0);
 
-        if ((0 == value && 0 != errno) || '\0' != *end_ptr || value < INT32_MIN || INT32_MAX < value)
+        if ((0 == value && 0 != errno) || end_ptr == str || '\0' != *end_ptr ||
+            value < INT32_MIN || INT32_MAX < value)
         {
             aeron_config_prop_warning(name, str);
             value = def;
@@ -680,7 +681,7 @@ int64_t aeron_config_parse_int64(const char *name, const char *str, int64_t def,
         char *end_ptr = NULL;
         int64_t value = strtoll(str, &end_ptr, 0);
 
-        if ((0 == value && 0 != errno) || '\0' != *end_ptr)
+        if ((0 == value && 0 != errno) || end_ptr == str || '\0' != *end_ptr)
         {
             aeron_config_prop_warning(name, str);
             value = def;
